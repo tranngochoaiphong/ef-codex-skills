@@ -1,4 +1,4 @@
----
+﻿---
 name: peer-test
 description: "Walk Eventleaf ticket peer-test steps in local Edge using Playwright, capturing screenshots, traces and an evidence-backed report."
 ---
@@ -86,6 +86,12 @@ For every FAIL, open its screenshot and decide which it is:
 - When a step sends email, read what smtp4dev actually received (recipient, subject, body with the tokens merged) through its API (`http://localhost:5000/api/messages`, GET only) and put that in the summary; the inbox screenshot alone does not show the body.
 
 ## 6. Summary report (always, next to the run)
+
+Before writing the summary, read `assets/summary-template.html` completely and use its masthead, verdict tiles, cards, and section structure. Do not substitute a hand-written table-only HTML page for the template.
+
+Keep each run's plan, screenshots, trace, results, and runner report in its own output folder so a later run cannot overwrite earlier evidence. When the user restricts output to a folder, keep the summary and evidence ledger there too (`verify.py --evidence-dir <allowed folder>`); explicit output restrictions override the default paths below.
+
+Before handoff, reconcile every requested spec line with its evidence and status, check all local report links, and inspect the rendered summary. A runner PASS applies only to its actual assertions, never automatically to the entire spec line. Any unexecuted check remains NOT_RUN with a concrete reason; do not stop an authorized run merely because some checks are still unfinished.
 
 Every peer test also gets a written report in the QA review style (Phong, 2026-10-08), besides the tool's `report.html`:
 
