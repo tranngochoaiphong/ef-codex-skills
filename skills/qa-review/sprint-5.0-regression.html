@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint 5.0 Regression Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+
+  :root {
+    --ground:        #f4f6f6;
+    --surface:       #ffffff;
+    --surface-sunk:  #eceff0;
+    --ink:           #14191b;
+    --ink-soft:      #4a5459;
+    --ink-faint:     #7b868b;
+    --rule:          #d6dcdd;
+    --rule-strong:   #b6c0c2;
+    --accent:        #0d6a63;
+    --accent-soft:   #e0eeec;
+    --pass:          #2c6e45;
+    --pass-soft:     #e2eee7;
+    --warn:          #8a5a10;
+    --warn-soft:     #f4ead6;
+    --crit:          #9c3320;
+    --crit-soft:     #f6e3de;
+
+    --display: "Newsreader", Georgia, "Times New Roman", serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:       #101516;
+      --surface:      #171d1f;
+      --surface-sunk: #1e2527;
+      --ink:          #e6ebeb;
+      --ink-soft:     #a6b1b3;
+      --ink-faint:    #768184;
+      --rule:         #2b3436;
+      --rule-strong:  #3d4749;
+      --accent:       #5fbfb3;
+      --accent-soft:  #16302e;
+      --pass:         #7dc194;
+      --pass-soft:    #16281d;
+      --warn:         #d8ab5d;
+      --warn-soft:    #2c2416;
+      --crit:         #e0836c;
+      --crit-soft:    #2f1d18;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:       #101516;
+    --surface:      #171d1f;
+    --surface-sunk: #1e2527;
+    --ink:          #e6ebeb;
+    --ink-soft:     #a6b1b3;
+    --ink-faint:    #768184;
+    --rule:         #2b3436;
+    --rule-strong:  #3d4749;
+    --accent:       #5fbfb3;
+    --accent-soft:  #16302e;
+    --pass:         #7dc194;
+    --pass-soft:    #16281d;
+    --warn:         #d8ab5d;
+    --warn-soft:    #2c2416;
+    --crit:         #e0836c;
+    --crit-soft:    #2f1d18;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 20px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  header.masthead {
+    padding: 56px 0 28px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .standfirst {
+    font-family: var(--display);
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 62ch;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    padding-top: 6px;
+  }
+  .facts b { color: var(--ink-soft); font-weight: 500; }
+
+  .verdict {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 32px 0 8px;
+  }
+  .verdict div {
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .verdict .n {
+    font-family: var(--display);
+    font-size: 30px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .verdict .l {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .verdict .n.ok   { color: var(--pass); }
+  .verdict .n.bad  { color: var(--crit); }
+  .verdict .n.mid  { color: var(--warn); }
+
+  section { margin-top: 56px; }
+  h2 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  h2 .sec {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .lede { color: var(--ink-soft); max-width: 68ch; margin: 14px 0 24px; }
+  p { max-width: 68ch; }
+
+  .scroll { overflow-x: auto; margin: 20px 0; border: 1px solid var(--rule); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 500;
+    background: var(--surface-sunk);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.ac { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+  td code { font-size: 12.5px; }
+
+  code, .path {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--surface-sunk);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--ink-soft);
+    word-break: break-word;
+  }
+
+  .st { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; font-weight: 500; }
+  .st.ok  { color: var(--pass); }
+  .st.mid { color: var(--warn); }
+  .st.bad { color: var(--crit); }
+
+  .tc {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--rule-strong);
+    padding: 20px 22px;
+    margin: 18px 0;
+  }
+  .tc.fail { border-top-color: var(--crit); }
+  .tc.pass { border-top-color: var(--pass); }
+  .tc.verify { border-top-color: var(--warn); }
+
+  .tc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .tc-id {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+  .tc-title {
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.25;
+    flex: 1 1 260px;
+    text-wrap: balance;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .chip.bv    { background: var(--crit-soft);  color: var(--crit); }
+  .chip.bvmid { background: var(--warn-soft);  color: var(--warn); }
+  .chip.ok    { background: var(--pass-soft);  color: var(--pass); }
+  .chip.note  { background: var(--accent-soft); color: var(--accent); }
+
+  .tc ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .tc li { padding-left: 2px; }
+  .tc li::marker { font-family: var(--mono); font-size: 13px; color: var(--ink-faint); }
+
+  .nav {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    background: var(--surface-sunk);
+    padding: 10px 12px;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-soft);
+    overflow-x: auto;
+  }
+  .nav b { color: var(--ink); font-weight: 500; }
+
+  .expect { margin-top: 4px; }
+  .expect b { font-weight: 600; }
+  .actual {
+    display: block;
+    margin-top: 6px;
+    padding-left: 12px;
+    border-left: 2px solid var(--crit);
+    color: var(--ink-soft);
+  }
+  .evidence {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dotted var(--rule-strong);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .evidence b {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  ul.notes { padding-left: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 72ch; }
+  ul.notes li::marker { color: var(--accent); }
+  ul.notes b { font-weight: 600; }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--warn);
+    padding: 16px 20px;
+    margin: 20px 0;
+    max-width: none;
+  }
+  .callout.crit { border-left-color: var(--crit); }
+  .callout.ok { border-left-color: var(--pass); }
+  .callout h3 { margin: 0 0 6px; font-family: var(--display); font-size: 18px; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">Sprint Regression Review</p>
+  <h1>ELO Sprint 5.0 &mdash; Release Readiness</h1>
+  <p class="standfirst">The 18 merged tickets are code-complete, peer-tested, and hold up under code review &mdash; the sprint can ship. The two things standing between here and the release are a scope decision on ELO-4650 (2FA API, still unmerged) and one confirmed regression: add-to-calendar links inside already-sent emails will start returning an error page.</p>
+  <div class="facts">
+    <span><b>Branch</b> origin/master</span>
+    <span><b>Baseline</b> Deployed-08-12-2026-www-api-threads</span>
+    <span><b>Base sha</b> f60c191d7</span>
+    <span><b>Head sha</b> 0c3342632</span>
+    <span><b>Commits</b> 26</span>
+    <span><b>Files</b> 216 (+15,224 / &minus;13,439)</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <div><span class="n ok">GO</span><span class="l">Verdict (conditional)</span></div>
+  <div><span class="n">19</span><span class="l">Tickets in sprint</span></div>
+  <div><span class="n ok">18</span><span class="l">With merged code</span></div>
+  <div><span class="n bad">1</span><span class="l">No code (ELO-4650)</span></div>
+  <div><span class="n bad">1</span><span class="l">Confirmed regression</span></div>
+  <div><span class="n mid">4</span><span class="l">Needs verification</span></div>
+</div>
+
+<p class="lede">Scope reviewed: everything on <code>origin/master</code> since the last full production deployment tag <code>Deployed-08-12-2026-www-api-threads</code> (f60c191d7, Aug 12). Two later partial deploys (<code>Deployed-08-19-api</code>, <code>Deployed-08-20-www</code>) sit inside this range, so part of this diff is already live on individual sites. The ticket list comes from the 19 sprint PDFs plus work-item IDs mined from the 26 commits. No automated test project exists in this solution, so the suite below is manual-only (Section D omitted).</p>
+
+<section>
+  <h2><span class="sec">Section A</span>Sprint task map</h2>
+  <p class="lede">All 19 ticketed items, plus three untracked change clusters found only in the diff. &ldquo;Tested&rdquo; reflects the peer-testing record in the ticket PDFs.</p>
+  <div class="scroll">
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Summary</th><th>Code (PRs / files)</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="ac">ELO-3415</td><td>API update actions return the real error reason</td><td>PR 4698 &mdash; <code>PublicApiKey/ContactsController.cs</code>, <code>RegistrationsController.cs</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-3505</td><td>Public API rejects calls when API access is off or subscription expired</td><td>PR 4700 &mdash; <code>PublicApiKeyAuthorizationAttribute.cs:45-58</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-3571</td><td>12:00&nbsp;PM / 12:00&nbsp;AM date mismatches (7 UI locations + discount timezone)</td><td>PRs 4689, 4727 &mdash; <code>OptionalDateTimePicker.js</code>, <code>EditDiscountCode.cshtml</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4318</td><td>Badge design override for guest registration types</td><td>PR 4586 &mdash; <code>UpdateGuestRegistrationType.cshtml</code>, badge designer models</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4360</td><td>[Generate Test PDF] on all six Word-to-PDF locations</td><td>PR 4690 &mdash; survey/payment/confirmation views</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4368</td><td>Remove OnlyShowExhibitorNamesOfSameTicket flag + DB column</td><td>PR 4688 &mdash; <code>ExhibitionFloors.cs</code>, 5.0 drop script + 4.14 rollback</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4369</td><td>Registrations-by-Booth report: Change Booth + View Registration Summary</td><td>PR 4721 &mdash; <code>ReportsController.cs</code>, <code>ChangeBoothForRegistrant.cshtml</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4413</td><td>Attendance certificate availability options (event end / feedback / date)</td><td>PRs 4703 + 21ca98eac &mdash; <code>AttendanceCertificateHelper.cs</code>, Join views, Guide API models, 2 DB add-column scripts</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4428</td><td>Add-to-calendar links no longer pass content via URL param</td><td>PR 4543 &mdash; <code>AttendeeController.cs</code>, email body views (www/api/Threads)</td><td class="st mid">MERGED &middot; REGRESSION RT-1</td></tr>
+      <tr><td class="ac">ELO-4473</td><td>Remove SQL logging; Elastic + local file log only</td><td>PR 4682 &mdash; <code>LogHelper.cs</code>, <code>LogSearch/*</code>, NLog configs, <code>DropSqlLogTables.sql</code> (post-publish)</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4482</td><td>Drop AbstractProject.HideSubmitterIdentity column</td><td>PR 4598 &mdash; EDMX, 5.0 drop script + 4.14 rollback</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4497</td><td>Last Login column in customer user list (replaces Phone)</td><td>PR 4687 &mdash; <code>UsersController.cs</code>, <code>Users/Index.cshtml</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4514</td><td>Cloud Manager+ can force-delete linked BillToAccounts</td><td>PR 4728 &mdash; <code>PaymentSettingsController.cs:1814-1908</code>, <code>RemoveBillToAccount.cshtml</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4551</td><td>Required multi-select checkbox no longer blocks saving options</td><td>PR 4699 &mdash; <code>MultiselectCheckboxFormElement.cs:101</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4579</td><td>Edit Exhibitor Name from report + name-only change saves</td><td>PRs 4716, 4719 &mdash; <code>OrderItems.cs</code>, <code>RegistrationHelper.cs</code>, <code>AttendeeHelper.cs:565</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4582</td><td>Larger MSO buttons in emails (Outlook fallback)</td><td>PR 4685 &mdash; 14 email body views across www/api/Threads</td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4601</td><td>Booth overbooking: block duplicate booth within one batch registration</td><td>PR 4702 &mdash; <code>AttendeeHelper.cs:675</code>, <code>RegistrationSession.cs:287</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4635</td><td>Check-in report exports: mobile phone + column alignment</td><td>PRs 4701, 4711 &mdash; <code>ReportsController.cs:8144+</code>, <code>Registrants.cs</code></td><td class="st ok">MERGED &middot; TESTED &times;2</td></tr>
+      <tr><td class="ac">ELO-4650</td><td>(RR)(SOC2) API support for 2FA in mobile apps</td><td>&mdash; only on unmerged branches <code>origin/ELO-4650</code>, <code>origin/ELO-4650-2</code></td><td class="st bad">&#9888; NO CODE IN MASTER</td></tr>
+      <tr><td class="ac">(untracked)</td><td>ELO-4640: clearer password errors on account creation; changes Guide API result codes</td><td>PRs 4705, 4706 &mdash; <code>PasswordPolicy.cs</code>, <code>GuideApiV4Controller.cs:1906</code>, <code>LeadRetrievalApiV2Controller.cs</code></td><td class="st mid">MERGED &middot; NOT IN SPRINT LIST</td></tr>
+      <tr><td class="ac">(untracked)</td><td>ELO-4645: Safari page-design pop-up fixes</td><td>PRs 4709, 4710 &mdash; <code>_page-builder-modal.scss</code>, portal CSS (already live on www since Aug&nbsp;20)</td><td class="st mid">MERGED &middot; NOT IN SPRINT LIST</td></tr>
+      <tr><td class="ac">(untracked)</td><td>Survey IDOR hardening: <code>RestrictAccessAttribute</code> now validates <code>surveyId</code> ownership; localization file update (PR 4681)</td><td><code>RestrictAccessAttribute.cs:97-104</code>, resx files</td><td class="st mid">MERGED &middot; POSITIVE, RT-9</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="sec">Section B</span>Release blockers &amp; decisions</h2>
+  <p class="lede">Nothing in the merged code is a confirmed BV1&ndash;BV6 blocker. Two items must be resolved before the release is cut &mdash; one scope decision, one small compatibility fix worth shipping with the release.</p>
+
+  <div class="callout crit">
+    <h3>B-1 &middot; ELO-4650 (2FA API) is in Fix Version 5.0 but not in master &mdash; decide: merge or re-release</h3>
+    <p>The ticket is Priority&nbsp;1 (SOC2), status <em>Code Review</em>, and its code exists only on unmerged branches <code>origin/ELO-4650</code> / <code>origin/ELO-4650-2</code> (3 commits, not reachable from master). Releasing today ships 5.0 <em>without</em> 2FA app support. The ticket title carries the <b>(RR)</b> marker and Brett explicitly proposed shipping it as a re-release after the major release, so this is likely intentional &mdash; but it must be an explicit decision, and its own regression suite (login lockout on email/TOTP/recovery flows, per the ticket's own instructions) runs when it merges, not now. <b>Minimum action to keep GO:</b> confirm with the team that 4650 ships as a re-release; otherwise NO-GO until it merges and is re-tested.</p>
+  </div>
+
+  <div class="callout crit">
+    <h3>B-2 &middot; CONFIRMED (BV: attendee-facing broken links) &mdash; calendar links in every already-sent email will error after deploy</h3>
+    <p>ELO-4428 deleted the old dispatcher action <code>AddToCalendar(string eId, string calendar)</code> from <code>AttendeeController.cs</code> and replaced it with per-provider actions (<code>AddToAppleiCalendar(eId)</code>, <code>AddToOutlookCalendar(eId)</code>, &hellip;). Every confirmation/invitation/reminder email sent <em>before</em> this deploy contains links to the removed action (the ticket description documents that iCalendar and Outlook links routed through it). After deploy those links return an MVC 404/error page. There is no back-compat route: <code>git grep "AddToCalendar\b"</code> on the controller returns nothing. <b>Minimum fix (small, safe):</b> re-add a thin <code>AddToCalendar(eId, calendar)</code> action that switches on <code>calendar</code> and redirects to the new per-provider actions. Ship it in the release or as the first hotfix; the team may also accept the breakage since old Google/Yahoo/Outlook.com links (direct provider URLs) keep working.</p>
+  </div>
+
+  <div class="callout">
+    <h3>B-3 &middot; VERIFY BEFORE DEPLOY (BV1 candidate) &mdash; ELO-3505 can cut off legitimate API customers whose flag was never set</h3>
+    <p>The new gate (<code>PublicApiKeyAuthorizationAttribute.cs:45</code>) rejects every call where <code>Customers.EnablePublicApiAccess</code> is false &mdash; including customers who received API keys before that checkbox governed anything. Production data check required before release: <code>SELECT c.CustomerId, c.CompanyName FROM PublicApiKeys pk JOIN Customers c ON c.CustomerId = pk.CustomerId WHERE c.EnablePublicApiAccess = 0</code>. Any rows are paying integrations that go dark at deploy; fix the data (or the customer) first. Also note the check runs two extra DB queries on every public API call &mdash; acceptable, but watch API latency after deploy.</p>
+  </div>
+
+  <div class="callout">
+    <h3>B-4 &middot; DEPLOY-ORDER DEPENDENCY &mdash; run the 5.0 scripts exactly as sequenced, and don't run the post-publish drop until the release is accepted</h3>
+    <p><code>PRE-PUBLISH-TODO.txt</code> (4 scripts: drop two columns, add certificate options to Events and EventSessions) must run before the new code serves traffic &mdash; the new EDMX no longer contains the dropped columns and requires the new ones. <code>POST-PUBLISH-TODO.txt</code> runs <code>DropSqlLogTables.sql</code>, which is <b>irreversible</b> (no re-create script exists in the 4.14 rollback set) and also rewrites the <code>DELETE_Customers</code>/<code>DELETE_Events</code> triggers. All three sites (www, api, Threads) must be on 5.0 before it runs; once it has run, rolling back to 4.14 leaves that code writing to missing log tables. The 4.14 rollback scripts cover only the two dropped columns &mdash; that is fine <em>only while the post-publish step has not run</em>.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="sec">Section C</span>Regression suite</h2>
+  <p class="lede">Blocker-linked cases first, then cross-task interactions, then per-task regressions the code indicates will pass. Cases the peer-testing record already covers twice are compressed.</p>
+
+  <div class="tc fail">
+    <div class="tc-head">
+      <span class="tc-id">RT-1</span>
+      <h3 class="tc-title">Calendar links inside emails sent before 5.0 return an error page</h3>
+      <span class="chip bv">REG &middot; FAIL EXPECTED</span><span class="chip note">B-2 &middot; ELO-4428</span>
+    </div>
+    <ol>
+      <li>Before deploying, open any registration confirmation email sent under 4.14 (e.g. from smtp4dev history or a real inbox).</li>
+      <li>After deploying 5.0 to the same environment, click <b>Add To Calendar</b> &gt; "iCalendar" in that <em>old</em> email.</li>
+      <li><span class="expect"><b>Expected:</b> an .ics file downloads.</span>
+        <span class="actual"><b>Actual per code:</b> HTTP 404 / server error page &mdash; the target action <code>AddToCalendar(eId, calendar)</code> no longer exists in <code>AttendeeController.cs</code>; only the new per-provider actions with different names/parameters remain. "Outlook" links fail the same way; "Google"/"Yahoo"/"Outlook.com" links in old emails point directly at the providers and keep working.</span></li>
+      <li>Repeat with an email sent <em>after</em> deploy &mdash; <b>Expected:</b> all five links work (this is the peer-tested new path).</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b>Old action and its content-encoded companions (<code>addToAppleiCalendarContentEncoded</code>) removed with no compat stub &mdash; verified by grep of <code>origin/master</code>; replacement signatures at <code>AttendeeController.cs</code> (<code>AddToAppleiCalendar(string eId, string vsId, string rId)</code> etc.).</div>
+  </div>
+
+  <div class="tc verify">
+    <div class="tc-head">
+      <span class="tc-id">RT-2</span>
+      <h3 class="tc-title">Production API keys still work for every customer with an active plan</h3>
+      <span class="chip bvmid">REG &middot; &#10067; VERIFY</span><span class="chip note">B-3 &middot; ELO-3505</span>
+    </div>
+    <ol>
+      <li>Run the data check from B-3 against the production DB before release day.</li>
+      <li>On Test: as an Ultimate customer with "Enable API access" checked and an unexpired plan, call any public API endpoint with a valid key. <b>Expected:</b> 200, unchanged behavior.</li>
+      <li>Cloud admin &gt; Edit Subscription &gt; uncheck <b>Enable API access</b> &rarr; call again. <b>Expected:</b> 400 "API access is not available".</li>
+      <li>Re-check the box, set <b>Plan Expiration Date</b> in the past &rarr; call again. <b>Expected:</b> 400 "API access is not available".</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>PublicApiKeyAuthorizationAttribute.cs:45-58</code> (new checks), <code>Customers.cs:2830</code> (<code>Any(c =&gt; c.EnablePublicApiAccess)</code>) &mdash; correct for the ticket, but a hard cutover for legacy key holders whose flag is false.</div>
+  </div>
+
+  <div class="tc verify">
+    <div class="tc-head">
+      <span class="tc-id">RT-3</span>
+      <h3 class="tc-title">Registration submits when an optional option group is present but empty</h3>
+      <span class="chip bvmid">REG &middot; &#10067; VERIFY</span><span class="chip note">ELO-4601</span>
+    </div>
+    <ol>
+      <li>Create an event with two Registration Option groups; make the second optional.</li>
+      <li>Register an attendee selecting options only from the first group; if the UI allows touching then clearing the second group, do that too.</li>
+      <li>Proceed to <b>Order Summary</b> and click <b>SUBMIT</b>.</li>
+      <li><span class="expect"><b>Expected:</b> order submits normally.</span>
+        <span class="actual"><b>Risk per code:</b> the new extension <code>GetSelectedTicketsWithRegistrantIds</code> (<code>AttendeeHelper.cs:2397</code>) returns <code>null</code> for an <em>empty</em> ticket list, and <code>CheckTicketAvailability</code> (<code>AttendeeHelper.cs:600</code>) feeds that into <code>SelectMany(...)</code>, which throws on null. The outer catch in <code>AreSelectedTicketsAvailable</code> (<code>AttendeeHelper.cs:869</code>) converts it into "The available registration options have been changed by the event organizer&hellip;" &mdash; i.e. a wrongly <em>blocked</em> registration, not a crash. Only fires if a group with zero selected tickets ever reaches this check; code cannot confirm whether the session builder produces such groups.</span></li>
+    </ol>
+    <div class="evidence"><b>Evidence</b>Old code (<code>SelectMany(tg =&gt; tg.SelectedTickets)</code>) tolerated empty lists. Dev fix regardless of test outcome: return the empty list instead of <code>null</code> from both new extensions.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-4</span>
+      <h3 class="tc-title">Duplicate booth in one batch registration is blocked; distinct booths and single registrations still submit</h3>
+      <span class="chip ok">NEW &middot; PASS EXPECTED</span><span class="chip note">ELO-4601</span>
+    </div>
+    <ol>
+      <li>Follow the ticket's batch flow: register person A with booth&nbsp;1, add person B, pick booth&nbsp;1 again, submit. <b>Expected:</b> error naming the booth (string <code>BoothSelectedMultipleTimesInGroup</code>).</li>
+      <li>Change B to booth&nbsp;2, submit. <b>Expected:</b> success.</li>
+      <li>Modify Registration flow for an existing registrant keeping the same booth. <b>Expected:</b> no false "already selected" error (the group check excludes the registrant's own rows via <code>RegistrationId</code>/<code>TemporaryId</code>).</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>AttendeeHelper.cs:675-712</code> compares by <code>TicketId</code> + <code>ExhibitionFloorBoothId</code> and excludes same-registrant rows; peer-tested twice. Known residual: two <em>parallel</em> sessions can still double-book the same booth (submit race) &mdash; deferred by team decision to ELO-4646; two different tickets sharing a booth type may share a booth <em>by design</em>.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-5</span>
+      <h3 class="tc-title">Cross-task: booth report actions survive concurrent registration changes</h3>
+      <span class="chip ok">XT &middot; PASS EXPECTED</span><span class="chip note">ELO-4369 &times; ELO-4579</span>
+    </div>
+    <ol>
+      <li>Open <b>Event &gt; REPORTS &gt; "Registrations - by - Booth"</b>. In a second window, change the registrant's booth and exhibitor name via <b>Manage Registration &gt; Modify Registration</b> (this replaces the order, invalidating old order-item IDs).</li>
+      <li>Back in the stale report window (no refresh), click <b>(&hellip;)</b> &gt; "Edit Exhibitor Name", change the name, click <b>SAVE</b>.</li>
+      <li><span class="expect"><b>Expected:</b> the save applies to the registrant's <em>current</em> order (lookup is by registrationId, not the stale OrderItemId &mdash; the exact bug PR 4719 fixed), or a clean modal message "This booth selection is no longer available&hellip;" when the booth itself changed. No unhandled error.</span></li>
+      <li>Repeat with <b>(&hellip;)</b> &gt; "Change Booth" and with the booth-map link. <b>Expected:</b> map reflects current DB state even though the grid is stale.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>OrderItems.cs:359</code> + <code>RegistrationHelper.cs:1803</code> resolve through <code>GetSelectedTicketFromCurrentOrderForRegistration</code>; failure path returns <code>BoothExhibitorNameNoLongerAvailableMessage</code> (<code>UntranslatedStrings.cs:1880</code>). DZ's stale-page bug was re-tested after the fix.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-6</span>
+      <h3 class="tc-title">Exhibitor-name-only change now counts as a change in Modify Registration</h3>
+      <span class="chip ok">NEW &middot; PASS EXPECTED</span><span class="chip note">ELO-4579</span>
+    </div>
+    <ol>
+      <li><b>Manage Registration &gt; Modify Registration</b>: change only the exhibitor name (same booth, quantity, options), submit. <b>Expected:</b> saves; report shows the new name.</li>
+      <li>Change nothing at all, submit. <b>Expected:</b> the existing "no changes" behavior, unchanged. Note the comparison trims and treats null/empty as equal, so adding only whitespace is <em>not</em> a change.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>AttendeeHelper.cs:565-579</code> adds <code>isExhibitorNameDifferent</code> to <code>AreTicketGroupsTheSame</code>, gated on <code>ShowExhibitionFloorBoothOrganizationName</code> so events without exhibitor names see no behavior change.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-7</span>
+      <h3 class="tc-title">Certificate timing gates hold at event end, in the event's timezone, on Join and in the Guide app API</h3>
+      <span class="chip ok">NEW &middot; PASS EXPECTED</span><span class="chip note">ELO-4413</span>
+    </div>
+    <ol>
+      <li><b>Event &gt; EVENT INFO &gt; Agenda &gt; (session) &gt; Attendance Certificate</b>: set "Certificate available" = "After event ends"; also enable "Not available until feedback has been provided" (requires Feedback configured on the session).</li>
+      <li>Check in an attendee; on Join, open the session before event end. <b>Expected:</b> disabled button "Available after event ends".</li>
+      <li>End the event, reload Join. <b>Expected:</b> button enables only after feedback is submitted, then downloads. (The fix for the "workaround via event selector" issue was re-tested by DZ; the cached Join-header end date remains open as ELO-4643 &mdash; if the header shows a stale date, that ticket, not this one.)</li>
+      <li>Set "After selected date" with a date/time; verify the disabled message renders the date in the <em>event's</em> timezone (<code>GetStatusMessage</code> formats with <code>eventTimeZone</code>).</li>
+      <li>Old Guide app against the new API: certificate still downloads when available; when gated, the app shows its generic error (accepted; friendly message ships with ELG-452). New fields are additive &mdash; <code>IsCheckedIn</code> is retained.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>AttendanceCertificateHelper.cs</code> (all comparisons in UTC; feedback gate skipped when feedback is unconfigured), additive API models in <code>AttendanceCertificateApiModel.cs</code> / <code>AttendanceCertificateListItemApiModel.cs</code>.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-8</span>
+      <h3 class="tc-title">Noon and midnight display correctly across all seven date surfaces</h3>
+      <span class="chip ok">REG &middot; PASS EXPECTED</span><span class="chip note">ELO-3571</span>
+    </div>
+    <ol>
+      <li>Create an event with start and end at <b>12:00 PM</b>; walk the ticket's seven locations (Event list, Registration Dates, three Self-Service dialogs, Registration Option last-date, Discount Code expiration). <b>Expected:</b> 12:00 PM everywhere, and the Discount dialog shows the event-timezone time, not UTC.</li>
+      <li>Repeat with <b>12:00 AM</b>. <b>Expected:</b> "12:00 AM", never "00:00 AM".</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>OptionalDateTimePicker.js:2-11</code> &mdash; <code>hour &lt; 12 ? "AM" : "PM"</code> maps 12&rarr;PM and 0&rarr;AM correctly; <code>get12Hour</code> coerces string hours. Known residual (pre-existing, not this sprint): dates misbehave if the event end is moved before the registration end &mdash; tracked as ELO-4651.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-9</span>
+      <h3 class="tc-title">Cloud log pages work Elastic-only, and survey pages enforce ownership</h3>
+      <span class="chip ok">REG &middot; PASS EXPECTED</span><span class="chip note">ELO-4473 + untracked hardening</span>
+    </div>
+    <ol>
+      <li>As cloud manager/admin: <b>Cloud &gt; Log</b> &mdash; the SQL/Elastic source picker is gone; Email/SMS/Sign-In/System log searches all return data (Test env with Elastic; locally requires <code>C:\elastic</code> running).</li>
+      <li>Send a registration email and an SMS on Test; confirm plan-usage counters on <b>Plans</b> still increment (usage now reads <code>Daily*Totals</code>, not the dropped log tables).</li>
+      <li>As customer A, request a survey page URL with customer B's <code>surveyId</code>. <b>Expected:</b> Access-denied redirect (new <code>surveyId</code> ownership check) &mdash; and equally important, normal survey editing for your <em>own</em> surveys still works on every screen that passes a <code>surveyId</code>.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b>No remaining code references to <code>EmailLogs</code>/<code>SmsLogs</code>/<code>SignInLogs</code>/<code>Logs</code> entity sets (grep clean); model classes deleted; <code>RestrictAccessAttribute.cs:97-104</code>.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-10</span>
+      <h3 class="tc-title">Force-delete of linked billing accounts is Cloud Manager+ only, server-side</h3>
+      <span class="chip ok">NEW &middot; PASS EXPECTED</span><span class="chip note">ELO-4514</span>
+    </div>
+    <ol>
+      <li>As Cloud Manager on a customer with a billing account linked to events/subscription: delete shows the warning modal with the red acknowledgement checkbox; submitting without checking it is rejected; with it, the account deletes (DB trigger nulls <code>Customers.BillToAccountId</code> / <code>Events.BillToAccountId</code>).</li>
+      <li>As a regular customer user on the same account: the modal is "Unable to Remove Account" with no override. Then replay the POST with dev tools adding the acknowledgement field. <b>Expected:</b> still blocked &mdash; the override flag is recomputed server-side from <code>IsCloudManagerOrHigher()</code>, never read from the posted model.</li>
+      <li>Unlinked account as regular user: plain confirm + delete still works.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>PaymentSettingsController.cs:1814-1908</code>; anti-forgery token added to the POST; override computed at lines 1884-1885 on both GET and POST paths.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-11</span>
+      <h3 class="tc-title">Check-in exports align columns with hidden fields toggled either way</h3>
+      <span class="chip ok">REG &middot; PASS EXPECTED</span><span class="chip note">ELO-4635</span>
+    </div>
+    <ol>
+      <li>Run the ticket's 14-step matrix on all three reports (<b>Checked In</b>, <b>Not Checked In</b>, <b>Attendance Log</b>): custom fields, Mobile Phone shown/hidden via "Do not use this field", with and without reg types.</li>
+      <li><b>Expected:</b> grid and EXPORT file columns match row-for-row; Mobile Phone data never shifts into a neighboring column. The Not-Checked-In and Attendance-Log failures Phong found were fixed in PR 4711 and re-tested by Jonathon.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>ReportsController.cs:8144/8282/8424</code> insert <code>item.MobilePhone</code> in all three export projections symmetrically with the grid.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-12</span>
+      <h3 class="tc-title">Old mobile apps keep working against the changed Guide/LeadRetrieval endpoints</h3>
+      <span class="chip ok">REG &middot; PASS EXPECTED</span><span class="chip note">ELO-4640 (untracked) + ELO-4413</span>
+    </div>
+    <ol>
+      <li>With the currently-released Guide app: log in, browse an event, download an available certificate. <b>Expected:</b> unchanged.</li>
+      <li>Create an account from the app with a non-compliant password. <b>Expected:</b> the app shows an error. Note the result code changed (<code>InvalidCode</code> &rarr; <code>InvalidParameter</code>, plus <code>ErrorMessage</code> now populated) at <code>GuideApiV4Controller.cs:1906</code>, and certificate-fetch failures changed <code>DatabaseError</code> &rarr; <code>GeneralError</code> &mdash; confirm the shipped app treats these codes as generic errors rather than switching on the old values.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b>Diff of <code>GuideApiV4Controller.cs</code>; API models additive. Part of ELO-4640 has been live on the api site since Aug 19 without reported app breakage.</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-13</span>
+      <h3 class="tc-title">Pre-publish migration dry run on a production-shaped database</h3>
+      <span class="chip ok">REG &middot; PASS EXPECTED</span><span class="chip note">B-4 &middot; ELO-4368/4482/4413</span>
+    </div>
+    <ol>
+      <li>On a restore of production: run the four <code>5.0/PRE-PUBLISH</code> scripts in order, then the two <code>4.14/Rollback</code> scripts, then the pre-publish scripts again (the double-run flow DZ added to the release checklist for ELO-4368).</li>
+      <li><b>Expected:</b> no SQL errors either pass; SQL schema compare against the project is clean; <b>Cloud &gt; Data Migration</b> shows "There's no migration options for current release."</li>
+      <li>Do <em>not</em> run <code>DropSqlLogTables.sql</code> in this rehearsal step &mdash; per B-4 it is post-publish, one-way, and waits for release acceptance.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b><code>Deploy Queries Library/5.0/PRE-PUBLISH-TODO.txt</code>, <code>4.14/PRE-ROLLBACK-TODO.txt</code>; certificate option columns must exist before 5.0 code serves traffic (new EDMX).</div>
+  </div>
+
+  <div class="tc pass">
+    <div class="tc-head">
+      <span class="tc-id">RT-14</span>
+      <h3 class="tc-title">Per-task happy-path sweep (already peer-tested twice each)</h3>
+      <span class="chip ok">NEW &middot; PASS EXPECTED</span>
+    </div>
+    <ol>
+      <li><b>ELO-3415:</b> spot-check three of the invalid-payload cases per endpoint from the ticket's Insomnia collection; error text names the field and reason.</li>
+      <li><b>ELO-4318:</b> one guest reg type with custom badge on/off; printed badges match; guest UNLOCK checkbox independent of the parent drawer.</li>
+      <li><b>ELO-4360:</b> [GENERATE TEST &hellip;] present and enabled/disabled correctly on all six Word-to-PDF locations.</li>
+      <li><b>ELO-4497:</b> Users grid shows Last Login with the account-preferences timezone label; Phone column gone.</li>
+      <li><b>ELO-4551:</b> required multi-select checkbox on a registration option saves options without the silent <code>"select one or more"</code> model error; attendee side still enforces selecting one.</li>
+      <li><b>ELO-4582:</b> one invitation email in desktop Outlook; REGISTER/DECLINE captions not clipped.</li>
+    </ol>
+    <div class="evidence"><b>Evidence</b>All six verified by two peer testers in the ticket record; code diffs are contained (<code>MultiselectCheckboxFormElement.cs:101</code> now keys the requirement on <code>IsValueRequired</code>, an org-side vs attendee-side distinction).</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="sec">Section E</span>Notes</h2>
+  <ul class="notes">
+    <li><b>Verdict basis.</b> GO is conditional on: (1) the B-1 scope decision on ELO-4650 being made explicitly (re-release per Brett's proposal keeps GO); (2) accepting or stub-fixing B-2 (old-email calendar links); (3) the B-3 production data check coming back clean; (4) the B-4 script sequence being followed. A confirmed failure on RT-2 step 1 or a decision that 4650 must ship now flips this to NO-GO.</li>
+    <li><b>Reformat noise.</b> PR 4719 reformatted <code>RegistrationHelper.cs</code> to file-scoped namespaces &mdash; 3,232 changed lines of which only ~69 are real. Review or re-diff that file with <code>git diff -w f60c191d7 origin/master -- /Helpers/RegistrationHelper.cs</code>.</li>
+    <li><b>Unrequested but positive changes</b> found in the diff: <code>surveyId</code> ownership check in <code>RestrictAccessAttribute</code> (covered by RT-9), secret masking in API auth logs (<code>LogSanitizer.MaskSecret</code>), and anti-forgery on the BillToAccount delete POST. No unrequested wide refactors beyond the reformat above.</li>
+    <li><b>Dev cleanup worth a follow-up ticket</b> (not release-blocking): <code>GetSelectedTicketsWithRegistrantIds</code> / <code>GetSelectedTicketGroupsWithRegistrantIds</code> (<code>AttendeeHelper.cs:2363-2425</code>) should return an empty list, not <code>null</code>, for empty input (see RT-3).</li>
+    <li><b>Known deferred issues, already ticketed</b> &mdash; do not re-report as 5.0 bugs: ELO-4646 (parallel-submit booth race), ELO-4643 (Join header caches event end date), ELO-4651 (event end moved before registration end), ELO-4639 (remaining "Invalid Parameter" cases in the public API), ELO-4638 (calendar provider URLs-in-URLs), ELO-4637 (block booth at selection time), ELG-452 (friendly certificate message in Guide app), ELO-4641 (fixed inside 4413).</li>
+    <li><b>Environment dependencies for the release:</b> Elastic must be reachable in production for every log page (no SQL fallback remains); the new local file target in <code>NLog.config</code>/<code>NLog.Local.config</code> ships with each site; package updates in three <code>packages.config</code>/csproj files mean a full build+publish of www, api, and Threads &mdash; partial-site deploys of 5.0 are not safe because the EDMX changed.</li>
+    <li><b>Partially-deployed window:</b> commits up to Aug 19/20 are already live on api/www respectively. The regression suite above should still run on the full 5.0 stack; anything already live (ELO-4640, ELO-4645) has soaked for a week without incident reports.</li>
+  </ul>
+</section>
+
+<footer>
+  Sprint 5.0 regression review &middot; baseline f60c191d7 (Deployed-08-12-2026-www-api-threads) &rarr; head 0c3342632 (origin/master) &middot; 26 commits, 216 files &middot; reviewed 2026-08-28 &middot; read-only analysis, no code modified
+</footer>
+
+</div>
+</body>
+</html>
