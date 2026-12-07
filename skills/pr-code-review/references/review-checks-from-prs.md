@@ -1,6 +1,6 @@
 # Review checks learned from PR reviews (PRs closed 2026-01-03 to 2026-11-17)
 
-Every check comes from real review threads on Eventleaf PRs; the tag on each bullet says who raised it (idea), who fixed it (PR author), and the PR, ticket and date. Where two PRs disagreed, the later PR won. Full trace per source thread (cause, the actual fix diff): `.agents/knowledge/pr-lessons-2026/review_log.md`. Open points and conflicts with older rules: `review_conflicts.md`.
+Every check comes from real review threads on Eventleaf PRs; the tag on each bullet says who raised it (idea), who fixed it (PR author), and the PR, ticket and date. Where two PRs disagreed, the later PR won. Full trace per source thread (cause, the actual fix diff): `.claude/knowledge/pr-lessons-2026/review_log.md`. Open points and conflicts with older rules: `review_conflicts.md`.
 
 Use these together with the matching `.agents/rules/*.md` files: the rules say how code must be written, these say what reviewers kept catching.
 

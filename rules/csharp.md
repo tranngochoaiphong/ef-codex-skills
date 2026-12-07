@@ -136,7 +136,7 @@ Code is written and reviewed by human logic: a teammate who did not write it mus
 
 ## Learned from PR reviews (PRs closed 2026-01-03 to 2026-11-17)
 
-Each bullet ends with *(idea: who raised it; fixed by: PR author; PR, ticket, date)*. The full trace for every source thread (cause, what the fix diff actually did) is in `.agents/knowledge/pr-lessons-2026/csharp_log.md`; points that contradict an older rule above are listed in `csharp_conflicts.md` and are not applied until Phong decides. Where two PRs disagreed, the later PR won.
+Each bullet ends with *(idea: who raised it; fixed by: PR author; PR, ticket, date)*. The full trace for every source thread (cause, what the fix diff actually did) is in `.claude/knowledge/pr-lessons-2026/csharp_log.md`; points that contradict an older rule above are listed in `csharp_conflicts.md` and are not applied until Phong decides. Where two PRs disagreed, the later PR won.
 
 #### Security and access
 

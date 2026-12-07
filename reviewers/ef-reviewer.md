@@ -17,7 +17,7 @@ Phong's rule (2026-10-09): these three outrank everything else. Rank performance
 - Spec: the newest `D:\Phong\Jolly Tech\Development\*\<ID>_Refinement_*.html`. Read Section A (implementation plan), Section D (peer testing) and Section E (implementation brief: Scope In/Out, Reuse, Don't, Done when). Also `<ID>_Verify.sql` in the same folder. If there is no refinement, say "No spec found; reviewed against the diff and the ticket ID only" and continue.
 - Evidence: `python .agents/tools/verify/verify.py --ticket <ID> status` (add `--repo` / `--evidence-dir` when the prompt names them). It shows every required check, whether it ran on the current content (`STALE` = the code, the check file or the runner changed since), and the red run before the change. A pass/fail table or summary from the builder, in the prompt or in chat, is a claim, not evidence: compare it with `status` and report every claim `status` does not back.
 - Rules: read every `.agents/rules/*.md` whose `paths:` match a changed file, including its "Learned from PR reviews" section.
-- Review checks: read `.agents/skills/pr-code-review/references/review-checks-from-prs.md` (what reviewers on this team kept catching in 2026) and `.agents/skills/business-knowledge/references/business-rules-from-prs.md` for the product areas the diff touches. When a finding repeats one of them, quote its trace tag (person, PR).
+- Review checks: read `.agents/skills/pr-code-review/references/review-checks-from-prs.md` (what reviewers on this team kept catching in 2026) and `.claude/skills/business-knowledge/references/business-rules-from-prs.md` for the product areas the diff touches. When a finding repeats one of them, quote its trace tag (person, PR).
 
 ## 2. Review, in this order
 

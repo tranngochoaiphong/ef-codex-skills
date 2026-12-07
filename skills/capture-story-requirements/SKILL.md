@@ -5,7 +5,9 @@ description: "Capture or refresh exported Eventleaf tickets in the local story c
 
 # Capture story requirements
 
-Turns ticket exports into catalogue entries in `.agents/skills/story-requirements/references/`, without silently rewriting what an earlier release agreed. This skill is self-contained: it reads the catalogue files as plain data and does its own conflict analysis. The one rule it relies on is stated here: when two entries describe the same behaviour differently, the entry from the newest sprint wins, and the older entry is trimmed so it no longer states the out-of-date behaviour (Phong's standing decision, 2026-09-29).
+Turns ticket exports into catalogue entries for `.claude/skills/story-requirements/references/`, without silently rewriting what an earlier release agreed.
+
+The catalogue is shared with Claude and Codex does not edit `.claude/` (AGENTS.md rule 9). So this skill writes nothing into the catalogue: every new entry, trim, `Superseded by` / `Supersedes` line, `LAST_CAPTURED.md` update, Layout line and `release-notes.md` change goes into one proposal file, `D:\Phong\Jolly Tech\Development\{Sprint name}\Capture_<first ID>_proposal.md`, one block per edit with the target file, the exact old text (or "new entry") and the exact new text. Phong applies it. This skill is self-contained: it reads the catalogue files as plain data and does its own conflict analysis. The one rule it relies on is stated here: when two entries describe the same behaviour differently, the entry from the newest sprint wins, and the older entry is trimmed so it no longer states the out-of-date behaviour (Phong's standing decision, 2026-09-29).
 
 Capture like a senior BA who knows the next person to read the entry will build or test against it: record the behaviour that actually shipped (comments beat the description), the settings and paths it applies to and the ones explicitly excluded, the reversals agreed (undo, cancel, check out), and which clients it covers (admin, Attendee Portal, Guide app, Check-in app). An entry that says "attendee must be checked in" without saying *ever* or *currently*, and through which paths, is how two later features end up disagreeing.
 
@@ -41,11 +43,11 @@ When the export covers a single ticket, rename the chat to `<ticket ID> <summary
 
 ## Steps
 
-0. **Start from the marker** — read `.agents/skills/story-requirements/references/LAST_CAPTURED.md` for the latest sprint captured and the tickets already read; at the end of the run, update it with the new latest sprint, the last ticket update date and the ticket list.
+0. **Start from the marker** — read `.claude/skills/story-requirements/references/LAST_CAPTURED.md` for the latest sprint captured and the tickets already read; at the end of the run, propose its update with the new latest sprint, the last ticket update date and the ticket list.
 
 1. **Extract per ticket** — ID, title, type, priority/severity/business value, status at export, assignee, PR numbers (grep `git log master --grep="ELO[- ]*NNNN"` since the previous release), reporters/testers, Description, every Peer/QA Testing Instruction, and **all comments**. Comments matter more than the description: the agreed behaviour is usually decided there (scope cut, wording, "by design", follow-up tickets created).
 2. **Distil the shipped behaviour** — write in the catalogue voice ("Certificate button is disabled until…"), not the wishlist voice. Record: agreed scope and what was explicitly excluded, acceptance/peer-test cases, "known / accepted" items, follow-up tickets created from testing, and code touchpoints from `git show --stat` of the merged PRs. Keep the `Type · Release · Status · PR · Assignee` line; `Status` is the ticket state at capture, say so.
-3. **Conflict check (before writing anything into an old file)** — for each new story, search every existing `references/elo-sprint-*.md` for overlap:
+3. **Conflict check (before writing anything into an old file)** — for each new story, search every existing `.claude/skills/story-requirements/references/elo-sprint-*.md` for overlap:
    - same story ID (re-export of a ticket already captured),
    - story IDs the new ticket links to (clones, relates, duplicates, "supersedes"),
    - the same screen / page / report / email / API endpoint / setting name,
@@ -54,9 +56,9 @@ When the export covers a single ticket, rename the chat to `<ticket ID> <summary
    - **Extension** — new adds behaviour, old still true as written. Cross-link both ways; no user decision needed.
    - **Same-ID refresh** — same ticket, newer export. Diff the two; list what changed (status, new issues, scope change). If only status/testers changed, update in place. If the agreed behaviour changed, treat as a conflict.
    - **Conflict** — old says X, new says Y for the same thing (a filter removed, a default changed, a message reworded, a rule reversed, an option renamed, a flow rerouted). Quote both, then resolve by sprint order as in the rule above.
-4. **Write the entries** into the release's file (create `references/elo-sprint-<ver>.md` from the previous file's header if new; and add its line to the Layout list in `.agents/skills/story-requirements/SKILL.md`, newest first, so readers find it). Apply the conflict resolutions: trim the older entry and add the `Superseded by` / `Supersedes` lines; add one-line cross-links for Extensions. A ticket closed without being built still gets a short entry saying so and what shipped instead — refinement needs to know it was asked before.
-5. **Release note** — if a release-note PR is given or found (`git log --grep="release note"`), copy the merged wording verbatim into `references/release-notes.md` with the PR number, author, approver, merge date and the line-to-story mapping; list which stories were deliberately left out. Never paraphrase and never invent wording; if no PR exists, write a short "not yet approved" stub.
-6. **Report** (final message) — see format below. Phong can still overrule any single resolution; if he does, apply exactly that.
+4. **Write the entries** into the proposal, for the release's file (a new `elo-sprint-<ver>.md` starts from the previous file's header; propose its line for the Layout list in `.claude/skills/story-requirements/SKILL.md`, newest first, so readers find it). Apply the conflict resolutions: trim the older entry and add the `Superseded by` / `Supersedes` lines; add one-line cross-links for Extensions. A ticket closed without being built still gets a short entry saying so and what shipped instead — refinement needs to know it was asked before.
+5. **Release note** — if a release-note PR is given or found (`git log --grep="release note"`), copy the merged wording verbatim into the proposal for `release-notes.md` with the PR number, author, approver, merge date and the line-to-story mapping; list which stories were deliberately left out. Never paraphrase and never invent wording; if no PR exists, write a short "not yet approved" stub.
+6. **Report** (final message) — the proposal file's path, then the format below. Phong can still overrule any single resolution; if he does, apply exactly that.
 
 ## Conflict report format
 

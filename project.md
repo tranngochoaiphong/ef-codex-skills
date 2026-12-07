@@ -68,7 +68,7 @@ Other folders: `ProductRelease/` (release checklists, `DB-SCHEMA-CHANGES-HANDLIN
 
 - Code reviews (PR, commit or branch): the findings are the chat reply, no file, unless Phong asks for one.
 - QA reviews, sprint reviews and refinements: HTML in `D:\Phong\Jolly Tech\Development\{Sprint name}\`, never inside the repo. The chat reply is the file link.
-- Story requirements catalogue: skill `story-requirements` (read) / `capture-story-requirements` (write). On conflict the newest sprint wins; stale text is removed from the older entry (Superseded-by pointer) and every edit is listed in the report.
+- Story requirements catalogue: skill `story-requirements` (read) / `capture-story-requirements` (writes a proposal; the catalogue and all business knowledge live in `.claude/`, read-only for Codex). On conflict the newest sprint wins; stale text is removed from the older entry (Superseded-by pointer) and every edit is listed in the report.
 - Anything touching `Jolly.Eventleaf.Api.Models`, `*ApiV*Controller` or API helpers: run `api-backward-compatibility`. Any shipped change: `change-impact-analysis`.
 
 ## Performance, quality and stability first

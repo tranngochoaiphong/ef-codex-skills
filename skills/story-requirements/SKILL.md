@@ -23,22 +23,11 @@ Requirements evolve. The same screen or behaviour can be specified by an early s
 
 ## Layout
 
-- One reference file per release, newest listed first:
-  - `references/elo-sprint-5.2.md` — ELO Sprint 5.2 (13 entries; captured 2026-11-20 from the Jira CSV, all Done; released Oct 30, 2026)
-  - `references/elo-sprint-5.1.md` — ELO Sprint 5.1 (23 entries; captured 2026-09-23 while in QA, statuses refreshed 2026-11-20: all Done)
-  - `references/elo-sprint-5.0.md` — ELO Sprint 5.0 (released Sep 2026)
-  - `references/elo-sprint-4.14.md` — 4.14 "SOC2 Phase II" (22 stories; incl. hotfixes 4640, 4645)
-  - `references/elo-sprint-4.13.md` — 4.13 (38 stories)
-  - `references/elo-sprint-4.12.md` — 4.12 (32 stories)
-  - `references/elo-sprint-4.11.md` — 4.11 (39 stories)
-  - `references/elo-sprint-4.10.md` — 4.10 (31 stories)
-  - `references/elo-sprint-4.09.md` — 4.09 (69 stories)
-  - `references/elo-sprint-4.08.md` — 4.08 (43 stories)
-  - `references/elo-sprint-4.07.md` — 4.07 (12 stories)
-  - 4.07–4.14 captured 2026-09-29 from two Jira CSV exports ("Jira", "2025"); tickets with no fix version are filed under the release they were worked in, and tickets closed without being built are recorded as such.
-- `references/LAST_CAPTURED.md` — the latest sprint captured and the tickets read in the last run; the next capture starts after it and updates it.
-- `references/release-notes.md` — the approved customer-facing "What's New" text per release (source for `_ReleaseNotes.cshtml` and any public notes). Verbatim as merged; no ticket numbers (same as the code — IDs stay in the story files); newest approved wording wins.
-- Add future releases as their own story file (`references/elo-sprint-5.2.md`, …) and append their approved notes to `release-notes.md`; add a line here. A past release's entry is never rewritten into the new behaviour — the new release gets its own entry, and the old entry is trimmed of what is no longer true (see Maintaining it).
+The catalogue is shared with Claude and lives in `.claude/skills/story-requirements/references/`; Codex reads it there and never edits it (AGENTS.md rule 9). The list of files, newest first, is the "Layout" section of `.claude/skills/story-requirements/SKILL.md`:
+
+- `elo-sprint-<version>.md` — one story file per release.
+- `LAST_CAPTURED.md` — the latest sprint captured and the tickets read in the last run.
+- `release-notes.md` — the approved customer-facing "What's New" text per release (source for `_ReleaseNotes.cshtml` and any public notes). Verbatim as merged; no ticket numbers; newest approved wording wins.
 
 ## Read it like a senior
 
@@ -55,6 +44,8 @@ An entry records what was agreed, not what the code does today. Before relying o
 **Regression / release test.** Feed the whole newest-release file in as the "what shipped" baseline; for older behaviour still in scope, use the older files but let the newest entry win on any overlap.
 
 ## Maintaining it
+
+Codex does not edit the catalogue; new entries and trims go through `capture-story-requirements`, which writes them as a proposal for Phong. The rules the catalogue follows:
 
 - Hard rule when adding stories (Phong, 2026-09-29): on conflict the newest **sprint** wins automatically and out-of-date knowledge is removed — the older entry loses the sentences that no longer hold and gets a one-line `Superseded by ELO-xxxx (release)` / `Superseded in part by …` pointer; the newer entry gets `Supersedes …`. Every such edit is listed in the capture report, never made silently. When an entry disagrees with the code base (script folder, file name), the code wins and the entry is corrected.
 - Add a new story the moment its requirements are agreed (refinement) or when it ships; record `Release`, `Updated`, and `Status`.
